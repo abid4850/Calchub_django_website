@@ -1,0 +1,11 @@
+Django==5.2.7
+pytz==2025.1
+sqlparse==0.4.4
+whitenoise==6.5.0
+django-environ==0.10.0
+gunicorn==21.2.0
+requests==2.32.0
+beautifulsoup4==4.12.2
+psycopg2-binary==2.9.10
+# Note: Remove psycopg2-binary if you don't use Postgres in production; replace with mysqlclient or other DB adapter as needed.
+

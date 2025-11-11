@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}BMI Calculator - CalcHub{% endblock %}
+{% block meta_description %}Calculate your Body Mass Index (BMI) and find your health category with CalcHub's BMI Calculator.{% endblock %}
+{% block og_title %}BMI Calculator - CalcHub{% endblock %}
+{% block og_description %}Calculate your Body Mass Index (BMI) and find your health category with CalcHub's BMI Calculator.{% endblock %}
+{% block twitter_title %}BMI Calculator - CalcHub{% endblock %}
+{% block twitter_description %}Calculate your Body Mass Index (BMI) and find your health category with CalcHub's BMI Calculator.{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <!-- Smart Calculator-style BMI Calculator -->
+        <div class="calculator shadow-lg rounded-4 p-4 bg-body border mx-auto" style="max-width:450px;">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0 fw-bold text-primary">BMI Calculator</h5>
+                <button id="themeToggle" class="btn btn-outline-secondary btn-sm">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+
+            <!-- Form Inputs -->
+            <div class="mb-3">
+                <label for="height" class="form-label fw-semibold">Height (cm):</label>
+                <input type="number" step="0.1" class="form-control form-control-lg" id="height" placeholder="e.g., 175" style="border-radius:8px;">
+            </div>
+            <div class="mb-3">
+                <label for="weight" class="form-label fw-semibold">Weight (kg):</label>
+                <input type="number" step="0.1" class="form-control form-control-lg" id="weight" placeholder="e.g., 70" style="border-radius:8px;">
+            </div>
+
+            <!-- Calculate Button -->
+            <button id="calc-btn" class="btn btn-primary w-100 btn-lg fw-bold" style="border-radius:8px;">Calculate BMI</button>
+
+            <!-- Result Display -->
+            <div id="result-box" class="mt-4 p-3 bg-primary text-white rounded" style="display:none; border-radius:10px;">
+                <h5 class="text-center mb-2">Your BMI</h5>
+                <div id="bmi-value" class="fs-3 fw-semibold text-center mb-2"></div>
+                <div id="bmi-category" class="fs-5 text-center"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// BMI Calculator with Smart UI
+const heightInput = document.getElementById('height');
+const weightInput = document.getElementById('weight');
+const calcBtn = document.getElementById('calc-btn');
+const resultBox = document.getElementById('result-box');
+const bmiValue = document.getElementById('bmi-value');
+const bmiCategory = document.getElementById('bmi-category');
+const themeToggle = document.getElementById('themeToggle');
+const body = document.body;
+
+function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+    return null;
+}
+
+function logCalculation(expression, result) {
+    try {
+        const csrftoken = getCookie('csrftoken');
+        fetch("{% url 'log_calc' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken || ''
+            },
+            body: JSON.stringify({ expression: expression, result: String(result) })
+        }).catch(()=>{});
+    } catch (e) {}
+}
+
+function getCategory(bmi) {
+    if (bmi < 18.5) return 'Underweight';
+    if (bmi < 25) return 'Normal weight';
+    if (bmi < 30) return 'Overweight';
+    return 'Obesity';
+}
+
+function calculateBMI() {
+    const height = parseFloat(heightInput.value);
+    const weight = parseFloat(weightInput.value);
+
+    if (!height || !weight || height <= 0 || weight <= 0) {
+        alert('Please enter valid height and weight');
+        return;
+    }
+
+    try {
+        const heightM = height / 100;
+        const bmi = weight / (heightM * heightM);
+        const category = getCategory(bmi);
+
+        bmiValue.textContent = bmi.toFixed(2);
+        bmiCategory.textContent = `Category: ${category}`;
+        resultBox.style.display = 'block';
+
+        // log to server
+        logCalculation(`BMI: ${height}cm, ${weight}kg`, `${bmi.toFixed(2)} (${category})`);
+    } catch (e) {
+        alert('Error calculating BMI. Please try again.');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+    calcBtn.addEventListener('click', calculateBMI);
+    [heightInput, weightInput].forEach(input => {
+        input.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') calculateBMI();
+        });
+    });
+
+    // Theme toggle
+    if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+            body.classList.toggle('light-mode');
+            const icon = themeToggle.querySelector('i');
+            if (body.classList.contains('dark-mode')) {
+                icon.classList.replace('fa-moon', 'fa-sun');
+            } else {
+                icon.classList.replace('fa-sun', 'fa-moon');
+            }
+        });
+    }
+    if (!body.classList.contains('light-mode') && !body.classList.contains('dark-mode')){
+        body.classList.add('light-mode');
+    }
+});
+</script>
+{% endblock %}
+

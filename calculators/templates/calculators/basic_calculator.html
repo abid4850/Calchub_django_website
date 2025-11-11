@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Basic Calculator - CalcHub{% endblock %}
+{% block meta_description %}Perform basic arithmetic operations like addition, subtraction, multiplication, and division with CalcHub's Basic Calculator.{% endblock %}
+{% block og_title %}Basic Calculator - CalcHub{% endblock %}
+{% block og_description %}Perform basic arithmetic operations like addition, subtraction, multiplication, and division with CalcHub's Basic Calculator.{% endblock %}
+{% block twitter_title %}Basic Calculator - CalcHub{% endblock %}
+{% block twitter_description %}Perform basic arithmetic operations like addition, subtraction, multiplication, and division with CalcHub's Basic Calculator.{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <!-- Smart Calculator Widget for Basic Operations -->
+        <div class="calculator shadow-lg rounded-4 p-3 bg-body border mx-auto" style="max-width:420px;">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="mb-0 fw-bold text-primary">Basic Calculator</h5>
+                <button id="themeToggle" class="btn btn-outline-secondary btn-sm">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+
+            <!-- Display -->
+            <div class="display bg-primary text-white rounded p-2 mb-3">
+                <div id="history" class="small opacity-75"></div>
+                <div id="result" class="fs-3 fw-semibold text-end">0</div>
+            </div>
+
+            <!-- Buttons: Classic 4x5 grid for basic operations -->
+            <div class="buttons d-grid gap-2">
+                <div class="row g-2">
+                    <div class="col"><button class="btn btn-secondary w-100" onclick="appendNumber('7')">7</button></div>
+                    <div class="col"><button class="btn btn-secondary w-100" onclick="appendNumber('8')">8</button></div>
+                    <div class="col"><button class="btn btn-secondary w-100" onclick="appendNumber('9')">9</button></div>
+                    <div class="col"><button class="btn btn-info w-100" onclick="chooseOperator('+')">+</button></div>
+                    <div class="col"><button class="btn btn-warning w-100" onclick="backspace()">Back</button></div>
+                </div>
+
+                <div class="row g-2">
+                    <div class="col"><button class="btn btn-secondary w-100" onclick="appendNumber('4')">4</button></div>
+                    <div class="col"><button class="btn btn-secondary w-100" onclick="appendNumber('5')">5</button></div>
+                    <div class="col"><button class="btn btn-secondary w-100" onclick="appendNumber('6')">6</button></div>
+                    <div class="col"><button class="btn btn-info w-100" onclick="chooseOperator('-')">−</button></div>
+                    <div class="col"><button class="btn btn-warning w-100" onclick="changeSign()">±</button></div>
+                </div>
+
+                <div class="row g-2">
+                    <div class="col"><button class="btn btn-secondary w-100" onclick="appendNumber('1')">1</button></div>
+                    <div class="col"><button class="btn btn-secondary w-100" onclick="appendNumber('2')">2</button></div>
+                    <div class="col"><button class="btn btn-secondary w-100" onclick="appendNumber('3')">3</button></div>
+                    <div class="col"><button class="btn btn-info w-100" onclick="chooseOperator('*')">×</button></div>
+                    <div class="col"><button class="btn btn-warning w-100" onclick="appendNumber('.')">.</button></div>
+                </div>
+
+                <div class="row g-2">
+                    <div class="col-6"><button class="btn btn-secondary w-100" onclick="appendNumber('0')">0</button></div>
+                    <div class="col"><button class="btn btn-info w-100" onclick="chooseOperator('/')">/</button></div>
+                    <div class="col"><button id="calc-ac" class="btn btn-danger w-100">AC</button></div>
+                    <div class="col"><button id="calc-eq" class="btn btn-primary w-100">=</button></div>
+                </div>
+            </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shared calculator script (common for basic & scientific) -->
+        <script src="{% static 'calculators/js/calculator.js' %}"></script>
+        <script>
+        // ensure logging URL is available to the static script (template-resolved)
+        window.CALC_LOG_URL = window.CALC_LOG_URL || "{% url 'log_calc' %}";
+        // small hookup for AC and = which use specific ids in this template
+        document.addEventListener('DOMContentLoaded', function(){
+            const ac = document.getElementById('calc-ac');
+            const eq = document.getElementById('calc-eq');
+            if (ac) ac.addEventListener('click', () => window.calc.clearAll());
+            if (eq) eq.addEventListener('click', () => window.calc.calculate());
+        });
+        </script>
+{% endblock %}
+

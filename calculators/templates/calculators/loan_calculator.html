@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Loan/EMI Calculator - CalcHub{% endblock %}
+{% block meta_description %}Estimate your loan EMIs, total interest, and payable amount with CalcHub's Loan/EMI Calculator.{% endblock %}
+{% block og_title %}Loan/EMI Calculator - CalcHub{% endblock %}
+{% block og_description %}Estimate your loan EMIs, total interest, and payable amount with CalcHub's Loan/EMI Calculator.{% endblock %}
+{% block twitter_title %}Loan/EMI Calculator - CalcHub{% endblock %}
+{% block twitter_description %}Estimate your loan EMIs, total interest, and payable amount with CalcHub's Loan/EMI Calculator.{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <!-- Smart Calculator-style Loan/EMI Calculator -->
+        <div class="calculator shadow-lg rounded-4 p-4 bg-body border mx-auto" style="max-width:480px;">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0 fw-bold text-primary">Loan/EMI Calculator</h5>
+                <button id="themeToggle" class="btn btn-outline-secondary btn-sm">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+
+            <!-- Form Inputs -->
+            <div class="mb-3">
+                <label for="principal" class="form-label fw-semibold">Loan Amount (₹):</label>
+                <input type="number" step="0.01" class="form-control form-control-lg" id="principal" placeholder="e.g., 500000" style="border-radius:8px;">
+            </div>
+            <div class="mb-3">
+                <label for="interest_rate" class="form-label fw-semibold">Annual Interest Rate (%):</label>
+                <input type="number" step="0.01" class="form-control form-control-lg" id="interest_rate" placeholder="e.g., 8.5" style="border-radius:8px;">
+            </div>
+            <div class="mb-3">
+                <label for="loan_term" class="form-label fw-semibold">Loan Term (Years):</label>
+                <input type="number" step="0.1" class="form-control form-control-lg" id="loan_term" placeholder="e.g., 5" style="border-radius:8px;">
+            </div>
+
+            <!-- Calculate Button -->
+            <button id="calc-btn" class="btn btn-primary w-100 btn-lg fw-bold" style="border-radius:8px;">Calculate EMI</button>
+
+            <!-- Result Display -->
+            <div id="result-box" class="mt-4 p-3 bg-primary text-white rounded" style="display:none; border-radius:10px;">
+                <div class="mb-2">
+                    <h6 class="text-white-50 mb-1">Monthly EMI</h6>
+                    <div id="emi-value" class="fs-3 fw-semibold"></div>
+                </div>
+                <div class="mb-2">
+                    <h6 class="text-white-50 mb-1">Total Interest</h6>
+                    <div id="interest-value" class="fs-4"></div>
+                </div>
+                <div>
+                    <h6 class="text-white-50 mb-1">Total Payable</h6>
+                    <div id="total-value" class="fs-4"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Loan/EMI Calculator with Smart UI
+const principalInput = document.getElementById('principal');
+const rateInput = document.getElementById('interest_rate');
+const termInput = document.getElementById('loan_term');
+const calcBtn = document.getElementById('calc-btn');
+const resultBox = document.getElementById('result-box');
+const emiValue = document.getElementById('emi-value');
+const interestValue = document.getElementById('interest-value');
+const totalValue = document.getElementById('total-value');
+const themeToggle = document.getElementById('themeToggle');
+const body = document.body;
+
+function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+    return null;
+}
+
+function logCalculation(expression, result) {
+    try {
+        const csrftoken = getCookie('csrftoken');
+        fetch("{% url 'log_calc' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken || ''
+            },
+            body: JSON.stringify({ expression: expression, result: String(result) })
+        }).catch(()=>{});
+    } catch (e) {}
+}
+
+function calculateEMI() {
+    const principal = parseFloat(principalInput.value);
+    const annualRate = parseFloat(rateInput.value);
+    const years = parseFloat(termInput.value);
+
+    if (!principal || !annualRate || !years || principal <= 0 || annualRate < 0 || years <= 0) {
+        alert('Please enter valid values');
+        return;
+    }
+
+    try {
+        const months = years * 12;
+        const monthlyRate = annualRate / (12 * 100);
+
+        let emi;
+        if (monthlyRate === 0) {
+            emi = principal / months;
+        } else {
+            emi = (principal * monthlyRate * Math.pow(1 + monthlyRate, months)) / 
+                  (Math.pow(1 + monthlyRate, months) - 1);
+        }
+
+        const totalPayable = emi * months;
+        const totalInterest = totalPayable - principal;
+
+        emiValue.textContent = '₹ ' + emi.toFixed(2);
+        interestValue.textContent = '₹ ' + totalInterest.toFixed(2);
+        totalValue.textContent = '₹ ' + totalPayable.toFixed(2);
+        resultBox.style.display = 'block';
+
+        // log to server
+        const logMsg = `Principal: ${principal}, Rate: ${annualRate}%, Term: ${years}yrs`;
+        logCalculation(logMsg, `EMI: ${emi.toFixed(2)}, Total: ${totalPayable.toFixed(2)}`);
+    } catch (e) {
+        alert('Error calculating EMI. Please try again.');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+    calcBtn.addEventListener('click', calculateEMI);
+    [principalInput, rateInput, termInput].forEach(input => {
+        input.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') calculateEMI();
+        });
+    });
+
+    // Theme toggle
+    if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+            body.classList.toggle('light-mode');
+            const icon = themeToggle.querySelector('i');
+            if (body.classList.contains('dark-mode')) {
+                icon.classList.replace('fa-moon', 'fa-sun');
+            } else {
+                icon.classList.replace('fa-sun', 'fa-moon');
+            }
+        });
+    }
+    if (!body.classList.contains('light-mode') && !body.classList.contains('dark-mode')){
+        body.classList.add('light-mode');
+    }
+});
+</script>
+{% endblock %}
+

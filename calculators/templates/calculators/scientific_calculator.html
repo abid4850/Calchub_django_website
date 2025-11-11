@@ -1,0 +1,291 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Scientific Calculator - CalcHub{% endblock %}
+{% block meta_description %}Access advanced functions like power, square root, and logarithm with CalcHub's Scientific Calculator.{% endblock %}
+{% block og_title %}Scientific Calculator - CalcHub{% endblock %}
+{% block og_description %}Access advanced functions like power, square root, and logarithm with CalcHub's Scientific Calculator.{% endblock %}
+{% block twitter_title %}Scientific Calculator - CalcHub{% endblock %}
+{% block twitter_description %}Access advanced functions like power, square root, and logarithm with CalcHub's Scientific Calculator.{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="calculator mx-auto p-4 rounded shadow-lg scientific-calculator">
+        <!-- Header with Title and Theme Toggle -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Scientific Calculator</h4>
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="themeToggle">
+                <label class="form-check-label" for="themeToggle">🌙</label>
+            </div>
+        </div>
+
+        <!-- Display Panel -->
+        <div class="display bg-body-secondary p-3 rounded text-end">
+            <div id="history" class="text-muted small"></div>
+            <div id="result" class="fs-2 fw-bold">0</div>
+        </div>
+
+        <!-- Angle Mode Toggle -->
+        <div class="mt-3 text-center">
+            <input type="radio" id="deg" name="angle" checked>
+            <label for="deg">Deg</label>
+            <input type="radio" id="rad" name="angle">
+            <label for="rad">Rad</label>
+        </div>
+
+        <!-- Calculator Buttons Grid -->
+        <div class="buttons mt-3">
+            <div class="row g-2">
+            <!-- Row 1: Trigonometric -->
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">sin</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">cos</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">tan</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">7</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">8</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">9</button></div>
+            <div class="col"><button class="btn btn-primary w-100" onclick="handleInput(this.textContent.trim())">+</button></div>
+            <div class="col"><button class="btn btn-secondary w-100" onclick="handleInput(this.textContent.trim())">Back</button></div>
+
+            <!-- Row 2: Inverse Trig -->
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">sin⁻¹</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">cos⁻¹</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">tan⁻¹</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">4</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">5</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">6</button></div>
+            <div class="col"><button class="btn btn-primary w-100" onclick="handleInput(this.textContent.trim())">−</button></div>
+            <div class="col"><button class="btn btn-dark w-100" onclick="handleInput(this.textContent.trim())">Ans</button></div>
+
+            <!-- Row 3: Power Functions -->
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">x<sup>y</sup></button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">x³</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">x²</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">e<sup>x</sup></button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">1</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">2</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">3</button></div>
+            <div class="col"><button class="btn btn-primary w-100" onclick="handleInput(this.textContent.trim())">×</button></div>
+
+            <!-- Row 4: Roots and Logs -->
+            <div class="col"><button class="btn btn-secondary w-100" onclick="handleInput(this.textContent.trim())">M+</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">√x</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">³√x</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())"><sup>y</sup>√x</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">ln</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">log</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">0</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">.</button></div>
+
+            <!-- Row 5: Operators and Special -->
+            <div class="col"><button class="btn btn-primary w-100" onclick="handleInput(this.textContent.trim())">/</button></div>
+            <div class="col"><button class="btn btn-secondary w-100" onclick="handleInput(this.textContent.trim())">M−</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">(</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">)</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">1/x</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">%</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">n!</button></div>
+            <div class="col"><button class="btn btn-light w-100" onclick="handleInput(this.textContent.trim())">±</button></div>
+
+            <!-- Row 6: Final Controls -->
+            <div class="col"><button class="btn btn-secondary w-100" onclick="handleInput(this.textContent.trim())">RND</button></div>
+            <div class="col"><button class="btn btn-danger w-100" onclick="handleInput(this.textContent.trim())">AC</button></div>
+            <div class="col-6"><button class="btn btn-success w-100" onclick="handleInput(this.textContent.trim())">=</button></div>
+            <div class="col-6"><button class="btn btn-secondary w-100" onclick="handleInput(this.textContent.trim())">MR</button></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Core Styling */
+    body {
+        transition: background-color 0.5s ease, color 0.5s ease;
+    }
+
+    .calculator {
+        max-width: 600px;
+        background: var(--bs-body-bg);
+        transition: background-color 0.5s ease, color 0.5s ease;
+    }
+
+    button {
+        transition: transform 0.1s ease, background-color 0.3s;
+        font-weight: 600;
+    }
+
+    button:active {
+        transform: scale(0.95);
+    }
+
+    button:hover {
+        transform: translateY(-2px);
+    }
+
+    /* Dark Mode Styles */
+    body.dark-mode {
+        background-color: #121212 !important;
+        color: white !important;
+    }
+
+    body.dark-mode .calculator {
+        background-color: #1e1e1e;
+        color: white;
+    }
+
+    body.dark-mode .btn-light {
+        background-color: #2b2b2b !important;
+        color: white !important;
+        border-color: #444;
+    }
+
+    body.dark-mode .btn-light:hover {
+        background-color: #333 !important;
+    }
+
+    body.dark-mode .btn-primary {
+        background-color: #007bff !important;
+    }
+
+    body.dark-mode .btn-primary:hover {
+        background-color: #0056b3 !important;
+    }
+
+    body.dark-mode .btn-secondary {
+        background-color: #6c757d !important;
+    }
+
+    body.dark-mode .btn-secondary:hover {
+        background-color: #5a6268 !important;
+    }
+
+    body.dark-mode .btn-danger {
+        background-color: #dc3545 !important;
+    }
+
+    body.dark-mode .btn-success {
+        background-color: #28a745 !important;
+    }
+
+    body.dark-mode .btn-dark {
+        background-color: #343a40 !important;
+    }
+
+    body.dark-mode .display {
+        background-color: #2b2b2b !important;
+        color: white;
+        border: 1px solid #444;
+    }
+
+    body.dark-mode .bg-body-secondary {
+        background-color: #2b2b2b !important;
+    }
+
+    /* Display Styling */
+    .display {
+        font-family: 'Courier New', Courier, monospace;
+        min-height: 100px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        word-wrap: break-word;
+        word-break: break-all;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    #result {
+        color: #007bff;
+        min-height: 50px;
+        text-align: right;
+    }
+
+    body.dark-mode #result {
+        color: #4da3ff;
+    }
+
+    #history {
+        text-align: right;
+        margin-bottom: 8px;
+        min-height: 20px;
+    }
+
+    /* Light Mode Button Styles */
+    .btn-light {
+        background: linear-gradient(135deg, #f0f4f8 0%, #e0e8f0 100%);
+        color: #333;
+        border: 1px solid #d0d8e0;
+    }
+
+    .btn-light:hover {
+        background: linear-gradient(135deg, #e0e8f0 0%, #d0d8e0 100%);
+        color: #333;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #0056b3 0%, #003d82 100%);
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+    }
+
+    .btn-success:hover {
+        background: linear-gradient(135deg, #1e7e34 0%, #14632d 100%);
+    }
+
+    .btn-danger {
+        background: linear-gradient(135deg, #dc3545 0%, #bd2130 100%);
+    }
+
+    .btn-danger:hover {
+        background: linear-gradient(135deg, #bd2130 0%, #a51d2a 100%);
+    }
+
+    .btn-secondary {
+        background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+    }
+
+    .btn-secondary:hover {
+        background: linear-gradient(135deg, #5a6268 0%, #495057 100%);
+    }
+
+    .btn-dark {
+        background: linear-gradient(135deg, #343a40 0%, #23272b 100%);
+    }
+
+    .btn-dark:hover {
+        background: linear-gradient(135deg, #23272b 0%, #0d0f10 100%);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .calculator {
+            max-width: 95vw;
+        }
+
+        #result {
+            font-size: 1.8rem;
+        }
+
+        #history {
+            font-size: 0.85rem;
+        }
+
+        .buttons {
+            margin-top: 1rem;
+        }
+    }
+</style>
+
+<!-- Shared calculator script -->
+<script src="{% static 'calculators/js/calculator.js' %}"></script>
+<script>
+// supply template-resolved log url and leave initialization to calculator.js
+window.CALC_LOG_URL = window.CALC_LOG_URL || "{% url 'log_calc' %}";
+</script>
+{% endblock %}
+

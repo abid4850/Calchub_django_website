@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Age Calculator - CalcHub{% endblock %}
+{% block meta_description %}Calculate your exact age in years, months, and days with CalcHub's Age Calculator.{% endblock %}
+{% block og_title %}Age Calculator - CalcHub{% endblock %}
+{% block og_description %}Calculate your exact age in years, months, and days with CalcHub's Age Calculator.{% endblock %}
+{% block twitter_title %}Age Calculator - CalcHub{% endblock %}
+{% block twitter_description %}Calculate your exact age in years, months, and days with CalcHub's Age Calculator.{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <!-- Smart Calculator-style Age Calculator -->
+        <div class="calculator shadow-lg rounded-4 p-4 bg-body border mx-auto" style="max-width:450px;">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0 fw-bold text-primary">Age Calculator</h5>
+                <button id="themeToggle" class="btn btn-outline-secondary btn-sm">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+
+            <!-- Form Input -->
+            <div class="mb-3">
+                <label for="dob" class="form-label fw-semibold">Date of Birth:</label>
+                <input type="date" class="form-control form-control-lg" id="dob" required style="border-radius:8px;">
+            </div>
+
+            <!-- Calculate Button -->
+            <button id="calc-btn" class="btn btn-primary w-100 btn-lg fw-bold" style="border-radius:8px;">Calculate Age</button>
+
+            <!-- Result Display -->
+            <div id="result-box" class="mt-4 p-3 bg-primary text-white rounded" style="display:none; border-radius:10px;">
+                <h5 class="text-center mb-2">Your Age</h5>
+                <div id="result-text" class="fs-4 fw-semibold text-center"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Age Calculator with Smart UI
+const dobInput = document.getElementById('dob');
+const calcBtn = document.getElementById('calc-btn');
+const resultBox = document.getElementById('result-box');
+const resultText = document.getElementById('result-text');
+const themeToggle = document.getElementById('themeToggle');
+const body = document.body;
+
+function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+    return null;
+}
+
+function logCalculation(expression, result) {
+    try {
+        const csrftoken = getCookie('csrftoken');
+        fetch("{% url 'log_calc' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken || ''
+            },
+            body: JSON.stringify({ expression: expression, result: String(result) })
+        }).catch(()=>{});
+    } catch (e) {}
+}
+
+function calculateAge() {
+    const dob = dobInput.value;
+    if (!dob) {
+        alert('Please select a date of birth');
+        return;
+    }
+
+    try {
+        const dobDate = new Date(dob);
+        const today = new Date();
+        let years = today.getFullYear() - dobDate.getFullYear();
+        let months = today.getMonth() - dobDate.getMonth();
+        let days = today.getDate() - dobDate.getDate();
+
+        if (days < 0) {
+            months--;
+            const prevMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+            days += prevMonth.getDate();
+        }
+        if (months < 0) {
+            years--;
+            months += 12;
+        }
+
+        const result = `${years} years, ${months} months, ${days} days`;
+        resultText.textContent = result;
+        resultBox.style.display = 'block';
+        
+        // log to server
+        logCalculation(`Age from ${dob}`, result);
+    } catch (e) {
+        alert('Error calculating age. Please try again.');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+    calcBtn.addEventListener('click', calculateAge);
+    dobInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') calculateAge();
+    });
+
+    // Theme toggle
+    if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+            body.classList.toggle('light-mode');
+            const icon = themeToggle.querySelector('i');
+            if (body.classList.contains('dark-mode')) {
+                icon.classList.replace('fa-moon', 'fa-sun');
+            } else {
+                icon.classList.replace('fa-sun', 'fa-moon');
+            }
+        });
+    }
+    if (!body.classList.contains('light-mode') && !body.classList.contains('dark-mode')){
+        body.classList.add('light-mode');
+    }
+});
+</script>
+{% endblock %}
+

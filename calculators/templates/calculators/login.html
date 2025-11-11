@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Login - CalcHub{% endblock %}
+{% block meta_description %}Login to your CalcHub account to save your calculation history and access personalized features.{% endblock %}
+{% block og_title %}Login - CalcHub{% endblock %}
+{% block og_description %}Login to your CalcHub account to save your calculation history and access personalized features.{% endblock %}
+{% block twitter_title %}Login - CalcHub{% endblock %}
+{% block twitter_description %}Login to your CalcHub account to save your calculation history and access personalized features.{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-lg p-4">
+            <h2 class="card-title text-center mb-4">Login</h2>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="id_username" class="form-label">Username:</label>
+                    <input type="text" class="form-control" id="id_username" name="username" required>
+                </div>
+                <div class="mb-3">
+                    <label for="id_password" class="form-label">Password:</label>
+                    <input type="password" class="form-control" id="id_password" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Login</button>
+            </form>
+            {% if form.errors %}
+                <div class="alert alert-danger mt-3">
+                    Your username and password didn't match. Please try again.
+                </div>
+            {% endif %}
+            <p class="text-center mt-3">Don't have an account? <a href="{% url 'signup' %}">Sign Up</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
